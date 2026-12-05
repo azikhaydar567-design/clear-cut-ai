@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ClearCut AI — Professional AI Background Remover</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- Top Navigation -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <div class="brand">
+        <div class="brand-logo">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+            <path d="M2 17l10 5 10-5"/>
+            <path d="M2 12l10 5 10-5"/>
+          </svg>
+        </div>
+        <span class="brand-name">ClearCut <span class="badge-ai">AI</span></span>
+      </div>
+
+      <div class="nav-status">
+        <span id="aiEngineStatus" class="status-pill">
+          <span class="pulse-dot"></span>
+          <span id="aiEngineText">Neural AI Model Tayyor</span>
+        </span>
+        <button id="addMoreBtnHeader" class="btn btn-secondary btn-sm hidden">
+          + Yana rasm yuklash
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="main-content">
+    <!-- Hero & Upload View -->
+    <section id="uploadSection" class="upload-section container">
+      <div class="hero-header">
+        <div class="hero-pill">✨ 100% Avtomatik AI • Studio Sifat</div>
+        <h1>Rasmlardan orqa fonni <span class="gradient-text">bir soniyada</span> olib tashlang</h1>
+        <p class="hero-subtitle">
+          Sun'iy intellekt yordamida obyektni aniq ajrating, yangi fon yoki rang qo‘shing, o‘lchamni moslang va yuqori sifatda yuklab oling. Bir nechta rasm bilan bir vaqtda ishlang.
+        </p>
+      </div>
+
+      <div id="dropZone" class="drop-zone" tabindex="0" role="button" aria-label="Rasmlarni yuklash maydoni">
+        <input type="file" id="fileInput" accept="image/png, image/jpeg, image/webp" multiple hidden />
+        <div class="drop-zone-content">
+          <div class="upload-icon-wrap">
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="17 8 12 3 7 8"/>
+              <line x1="12" y1="3" x2="12" y2="15"/>
+            </svg>
+          </div>
+          <h3>Rasmlarni shu yerga tashlang yoki kompyuterdan tanlang</h3>
+          <p class="drop-hint">PNG, JPG, WebP qo‘llab-quvvatlanadi • Bir nechta rasm yuklash mumkin • Ctrl+V (Paste)</p>
+          <button type="button" id="selectFilesBtn" class="btn btn-primary btn-lg">
+            Rasmlarni tanlash
+          </button>
+        </div>
+      </div>
+
+      <!-- Features Grid -->
+      <div class="features-strip">
+        <div class="feature-item">
+          <span class="f-icon">🧠</span>
+          <div>
+            <strong>Haqiqiy AI Segmentatsiya</strong>
+            <p>Soch tolalari va murakkab qirralarni aniq ajratadi</p>
+          </div>
+        </div>
+        <div class="feature-item">
+          <span class="f-icon">⚡</span>
+          <div>
+            <strong>Batch (Ko‘p rasm) Rejimi</strong>
+            <p>O‘nlab rasmlarni ketma-ket avtomatik qayta ishlang</p>
+          </div>
+        </div>
+        <div class="feature-item">
+          <span class="f-icon">🎨</span>
+          <div>
+            <strong>Professional Studio Editor</strong>
+            <p>Fon almashtirish, kesish (Crop), Resize va Compare</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Studio Editor View -->
+    <section id="studioSection" class="studio-section hidden">
+      <!-- Batch Queue Bar -->
+      <div class="batch-bar">
+        <div class="container batch-bar-inner">
+          <div class="batch-list-wrap">
+            <div id="batchQueueList" class="batch-list"></div>
+          </div>
+          <div class="batch-actions">
+            <button id="addBatchBtn" class="btn btn-secondary btn-sm" title="Yana rasm qo‘shish">
+              + Rasm qo‘shish
+            </button>
+            <button id="downloadAllBtn" class="btn btn-outline btn-sm" title="Barcha tayyor rasmlarni yuklab olish">
+              Barchasini yuklash (<span id="readyCount">0</span>)
+            </button>
+            <button id="clearAllBtn" class="btn btn-ghost btn-sm" title="Barchasini tozalash">
+              Tozalash
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Editor Grid -->
+      <div class="container studio-grid">
+        <!-- Left/Center: Canvas & Comparison Viewport -->
+        <div class="viewport-card">
+          <div class="viewport-toolbar">
+            <div class="view-modes">
+              <button class="mode-btn active" data-mode="result" id="modeResultBtn">Natija</button>
+              <button class="mode-btn" data-mode="compare" id="modeCompareBtn">Oldin / Keyin (Taqqoslash)</button>
+              <button class="mode-btn" data-mode="original" id="modeOriginalBtn">Asl rasm</button>
+            </div>
+            <div class="viewport-meta">
+              <span id="imageDimensionsBadge" class="meta-badge">0 × 0 px</span>
+              <span id="processingBadge" class="meta-badge status-processing hidden">AI ishlamoqda...</span>
+            </div>
+          </div>
+
+          <div class="canvas-stage" id="canvasStage">
+            <!-- Loading Overlay -->
+            <div id="aiLoaderOverlay" class="ai-loader hidden">
+              <div class="spinner-ring"></div>
+              <h4 id="loaderTitle">AI obyektni fondan ajratmoqda...</h4>
+              <p id="loaderSubtitle">Neyron tarmoq yuklanmoqda va tahlil qilinmoqda</p>
+              <div class="progress-bar-track">
+                <div id="loaderProgressBar" class="progress-bar-fill" style="width: 15%"></div>
+              </div>
+            </div>
+
+            <!-- Interactive Canvas Wrapper -->
+            <div class="preview-container" id="previewContainer">
+              <canvas id="mainCanvas"></canvas>
+
+              <!-- Before/After Comparison Overlay -->
+              <div id="compareOverlay" class="compare-overlay hidden">
+                <div id="beforeClip" class="before-clip">
+                  <canvas id="beforeCanvas"></canvas>
+                  <span class="compare-label label-before">Oldingi</span>
+                </div>
+                <span class="compare-label label-after">Keyingi</span>
+                <div id="compareSliderLine" class="compare-slider-line" style="left: 50%">
+                  <div class="compare-handle">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                      <polyline points="15 18 9 12 15 6"></polyline>
+                    </svg>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                      <polyline points="9 18 15 12 9 6"></polyline>
+                    </svg>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Crop Overlay Box -->
+              <div id="cropOverlay" class="crop-overlay hidden">
+                <div id="cropBox" class="crop-box">
+                  <div class="crop-grid-lines"></div>
+                  <div class="crop-handle nw" data-dir="nw"></div>
+                  <div class="crop-handle ne" data-dir="ne"></div>
+                  <div class="crop-handle sw" data-dir="sw"></div>
+                  <div class="crop-handle se" data-dir="se"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Controls & Export Sidebar -->
+        <aside class="inspector-panel">
+          <!-- Tabs -->
+          <div class="inspector-tabs">
+            <button class="tab-btn active" data-tab="background">Fon</button>
+            <button class="tab-btn" data-tab="crop">Kesish & O‘lcham</button>
+            <button class="tab-btn" data-tab="export">Yuklab olish</button>
+          </div>
+
+          <!-- Tab 1: Background Controls -->
+          <div class="tab-content active" id="tab-background">
+            <div class="control-group">
+              <label class="control-label">Fon turi</label>
+              <div class="bg-type-grid">
+                <button class="bg-type-btn active" data-bgtype="transparent">
+                  <span class="checker-swatch"></span>
+                  <span>Shaffof</span>
+                </button>
+                <button class="bg-type-btn" data-bgtype="color">
+                  <span class="color-swatch" style="background: #3b82f6"></span>
+                  <span>Rang</span>
+                </button>
+                <button class="bg-type-btn" data-bgtype="gradient">
+                  <span class="color-swatch" style="background: linear-gradient(135deg, #6366f1, #ec4899)"></span>
+                  <span>Gradient</span>
+                </button>
+                <button class="bg-type-btn" data-bgtype="image">
+                  <span class="img-swatch">🖼️</span>
+                  <span>Rasm</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Solid Color Picker -->
+            <div id="bgColorControls" class="control-group hidden">
+              <label class="control-label">Tayyor ranglar va palitra</label>
+              <div class="swatch-grid">
+                <button class="swatch-btn active" data-color="#ffffff" style="background:#ffffff" title="Oq"></button>
+                <button class="swatch-btn" data-color="#0f172a" style="background:#0f172a" title="To‘q ko‘k"></button>
+                <button class="swatch-btn" data-color="#ef4444" style="background:#ef4444" title="Qizil"></button>
+                <button class="swatch-btn" data-color="#f97316" style="background:#f97316" title="To‘q sariq"></button>
+                <button class="swatch-btn" data-color="#eab308" style="background:#eab308" title="Sariq"></button>
+                <button class="swatch-btn" data-color="#22c55e" style="background:#22c55e" title="Yashil"></button>
+                <button class="swatch-btn" data-color="#06b6d4" style="background:#06b6d4" title="Moviy"></button>
+                <button class="swatch-btn" data-color="#3b82f6" style="background:#3b82f6" title="Ko‘k"></button>
+                <button class="swatch-btn" data-color="#8b5cf6" style="background:#8b5cf6" title="Binafsha"></button>
+                <button class="swatch-btn" data-color="#ec4899" style="background:#ec4899" title="Pushti"></button>
+                <label class="custom-color-picker" title="Boshqa rang tanlash">
+                  <input type="color" id="customColorInput" value="#3b82f6" />
+                  <span>+</span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Gradient Presets -->
+            <div id="bgGradientControls" class="control-group hidden">
+              <label class="control-label">Studio Gradientlar</label>
+              <div class="gradient-grid">
+                <button class="grad-btn active" data-grad="linear-gradient(135deg, #6366f1 0%, #a855f7 100%)" style="background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%)"></button>
+                <button class="grad-btn" data-grad="linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%)" style="background: linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%)"></button>
+                <button class="grad-btn" data-grad="linear-gradient(135deg, #f43f5e 0%, #fb923c 100%)" style="background: linear-gradient(135deg, #f43f5e 0%, #fb923c 100%)"></button>
+                <button class="grad-btn" data-grad="linear-gradient(135deg, #10b981 0%, #059669 100%)" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%)"></button>
+                <button class="grad-btn" data-grad="linear-gradient(135deg, #1e293b 0%, #0f172a 100%)" style="background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%)"></button>
+                <button class="grad-btn" data-grad="linear-gradient(135deg, #fdfbfb 0%, #ebedee 100%)" style="background: linear-gradient(135deg, #fdfbfb 0%, #ebedee 100%)"></button>
+              </div>
+            </div>
+
+            <!-- Custom Background Image -->
+            <div id="bgImageControls" class="control-group hidden">
+              <label class="control-label">Fon rasmini yuklash yoki tanlash</label>
+              <input type="file" id="bgImageInput" accept="image/png, image/jpeg, image/webp" hidden />
+              <button type="button" id="uploadBgImgBtn" class="btn btn-secondary btn-full">
+                📁 Kompyuterdan fon rasmi yuklash
+              </button>
+              <div class="preset-bg-label">Yoki tayyor studiya fonlari:</div>
+              <div class="preset-bg-grid" id="presetBgGrid">
+                <button type="button" class="preset-bg-btn" data-preset="studio-soft">Soft Studio</button>
+                <button type="button" class="preset-bg-btn" data-preset="abstract-mesh">Abstract Mesh</button>
+                <button type="button" class="preset-bg-btn" data-preset="warm-sunset">Warm Sunset</button>
+                <button type="button" class="preset-bg-btn" data-preset="cyber-grid">Cyber Grid</button>
+              </div>
+              <div class="slider-row" style="margin-top: 12px;">
+                <label for="bgBlurRange">Fon xiralashuvi (Blur): <span id="bgBlurVal">0</span>px</label>
+                <input type="range" id="bgBlurRange" min="0" max="25" value="0" />
+              </div>
+            </div>
+
+            <!-- Edge Refinement & Shadow -->
+            <div class="control-group divider-top">
+              <label class="control-label">Obyekt sozlamalari</label>
+              <div class="slider-row">
+                <label for="shadowRange">Soya (Drop Shadow): <span id="shadowVal">0</span>%</label>
+                <input type="range" id="shadowRange" min="0" max="100" value="0" />
+              </div>
+              <div class="slider-row">
+                <label for="scaleObjRange">Obyekt masshtabi: <span id="scaleObjVal">100</span>%</label>
+                <input type="range" id="scaleObjRange" min="50" max="130" value="100" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Tab 2: Crop & Resize -->
+          <div class="tab-content" id="tab-crop">
+            <div class="control-group">
+              <label class="control-label">Rasmni kesish (Crop)</label>
+              <button type="button" id="toggleCropBtn" class="btn btn-secondary btn-full">
+                ✂️ Kesish ramkasini yoqish
+              </button>
+              <div id="cropActionsGroup" class="crop-actions hidden">
+                <div class="aspect-ratios">
+                  <button type="button" class="ratio-btn active" data-ratio="free">Erkin</button>
+                  <button type="button" class="ratio-btn" data-ratio="1:1">1:1</button>
+                  <button type="button" class="ratio-btn" data-ratio="4:5">4:5</button>
+                  <button type="button" class="ratio-btn" data-ratio="16:9">16:9</button>
+                </div>
+                <div class="btn-row">
+                  <button type="button" id="applyCropBtn" class="btn btn-primary btn-sm">Kesishni qo‘llash</button>
+                  <button type="button" id="cancelCropBtn" class="btn btn-ghost btn-sm">Bekor qilish</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="control-group divider-top">
+              <label class="control-label">O‘lchamni o‘zgartirish (Resize)</label>
+              <div class="resize-inputs">
+                <div class="input-box">
+                  <label for="resizeWidth">Kenglik (px)</label>
+                  <input type="number" id="resizeWidth" min="32" max="8000" />
+                </div>
+                <button type="button" id="lockAspectBtn" class="lock-btn active" title="Proporsiyani saqlash">🔗</button>
+                <div class="input-box">
+                  <label for="resizeHeight">Balandlik (px)</label>
+                  <input type="number" id="resizeHeight" min="32" max="8000" />
+                </div>
+              </div>
+              <div class="preset-sizes">
+                <button type="button" class="size-chip" data-w="1080" data-h="1080">Instagram (1080×1080)</button>
+                <button type="button" class="size-chip" data-w="1200" data-h="628">Banner (1200×628)</button>
+                <button type="button" class="size-chip" data-w="1920" data-h="1080">Full HD (1920×1080)</button>
+              </div>
+              <button type="button" id="applyResizeBtn" class="btn btn-secondary btn-full" style="margin-top: 10px;">
+                O‘lchamni qo‘llash
+              </button>
+              <button type="button" id="resetTransformBtn" class="btn btn-ghost btn-full" style="margin-top: 6px;">
+                Asl o‘lchamga qaytarish
+              </button>
+            </div>
+          </div>
+
+          <!-- Tab 3: Export & Download -->
+          <div class="tab-content" id="tab-export">
+            <div class="control-group">
+              <label class="control-label">Yuklab olish formati</label>
+              <div class="format-selector">
+                <label class="format-card active" id="formatPngCard">
+                  <input type="radio" name="exportFormat" value="png" checked />
+                  <div>
+                    <strong>PNG (Tavsiya etiladi)</strong>
+                    <p>Shaffof fonni saqlaydi, yo‘qotishsiz sifat</p>
+                  </div>
+                </label>
+                <label class="format-card" id="formatJpgCard">
+                  <input type="radio" name="exportFormat" value="jpeg" />
+                  <div>
+                    <strong>JPG / JPEG</strong>
+                    <p>Kichikroq fayl hajmi (shaffof fon oq bo‘ladi)</p>
+                  </div>
+                </label>
+              </div>
+            </div>
+
+            <div id="jpgQualityGroup" class="control-group hidden">
+              <div class="slider-row">
+                <label for="jpgQualityRange">JPG sifati: <span id="jpgQualityVal">92</span>%</label>
+                <input type="range" id="jpgQualityRange" min="50" max="100" value="92" />
+              </div>
+            </div>
+
+            <div class="control-group divider-top">
+              <button type="button" id="downloadSingleBtn" class="btn btn-primary btn-lg btn-full">
+                ⬇️ Natijani yuklab olish
+              </button>
+              <p class="export-note">
+                Fayl nomi: <strong id="exportFileNamePreview">clearcut-result.png</strong>
+              </p>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <!-- Toast Notification -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <!-- Real AI Background Removal Engine + Studio App -->
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
